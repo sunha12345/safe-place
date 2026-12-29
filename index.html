@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>온기 (Ongi) - 당신의 마음을 듣는 심리 상담실</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Gowun Batang"', 'serif'],
+          },
+          colors: {
+            warm: {
+              bg: '#FAF7F2',
+              card: '#FFFFFF',
+              sage: '#4A6B5D',
+              sageLight: '#EBF1EE',
+              sageDark: '#365045',
+              amber: '#D98A4E',
+              ink: '#2C2A29',
+              muted: '#78736E',
+              border: '#E8E1D7'
+            },
+            night: {
+              bg: '#181A1B',
+              card: '#222527',
+              sage: '#7CA392',
+              sageLight: '#283630',
+              ink: '#ECE8E1',
+              muted: '#9E9991',
+              border: '#323639'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 부드러운 스크롤 및 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 115, 110, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(120, 115, 110, 0.45);
+    }
+
+    /* 메시지 등장 애니메이션 */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .msg-animate {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 타이핑 인디케이터 점 애니메이션 */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .typing-dot:nth-child(1) { animation: bounceDot 1.2s infinite ease-in-out 0s; }
+    .typing-dot:nth-child(2) { animation: bounceDot 1.2s infinite ease-in-out 0.2s; }
+    .typing-dot:nth-child(3) { animation: bounceDot 1.2s infinite ease-in-out 0.4s; }
+
+    /* 가로 칩 스크롤바 숨김 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-warm-bg text-warm-ink dark:bg-night-bg dark:text-night-ink transition-colors duration-300 font-sans antialiased selection:bg-warm-sage/20">
+
+  <!-- 전체 앱 컨테이너 -->
+  <div class="max-w-3xl mx-auto h-[100dvh] flex flex-col bg-warm-card/70 dark:bg-night-card/60 backdrop-blur-md shadow-xl border-x border-warm-border dark:border-night-border">
+
+    <!-- 상단 상담실 헤더 -->
+    <header class="px-4 sm:px-6 py-3.5 border-b border-warm-border dark:border-night-border bg-warm-card/90 dark:bg-night-card/90 flex items-center justify-between gap-2 shrink-0 z-10">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- 상담사 일러스트 아바타 (SVG) -->
+        <div class="w-11 h-11 rounded-2xl bg-warm-sageLight dark:bg-night-sageLight flex items-center justify-center shrink-0 border border-warm-sage/20 dark:border-night-sage/20 shadow-sm relative">
+          <svg class="w-7 h-7 text-warm-sage dark:text-night-sage" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="18" r="14" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2" opacity="0.35"/>
+            <path d="M11 21C11 24.866 14.134 28 18 28C21.866 28 25 24.866 25 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="13.5" cy="15.5" r="1.6" fill="currentColor"/>
+            <circle cx="22.5" cy="15.5" r="1.6" fill="currentColor"/>
+            <path d="M18 6C19.5 8.5 22 9.5 24 9.5" stroke="#D98A4E" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-night-card" title="상담 가능"></span>
+        </div>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif font-bold text-base sm:text-lg tracking-tight truncate">마음상담사 온기</h1>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-warm-sageLight dark:bg-night-sageLight text-warm-sage dark:text-night-sage font-medium shrink-0">1:1 마음 쉼터</span>
+          </div>
+          <p class="text-xs text-warm-muted dark:text-night-muted truncate">같은 말을 건네셔도 매번 다른 온기로 귀 기울일게요</p>
+        </div>
+      </div>
+
+      <!-- 우측 유틸리티 버튼들 -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- 사운드 효과 토글 -->
+        <button id="toggleSoundBtn" type="button" title="잔잔한 알림음 켜기/끄기"
+          class="p-2 rounded-xl text-warm-muted dark:text-night-muted hover:bg-warm-sageLight dark:hover:bg-night-sageLight hover:text-warm-sage dark:hover:text-night-sage transition-colors">
+          <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="soundOffIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- 다크모드(밤의 상담실) 토글 -->
+        <button id="toggleThemeBtn" type="button" title="낮/밤 상담실 테마 전환"
+          class="p-2 rounded-xl text-warm-muted dark:text-night-muted hover:bg-warm-sageLight dark:hover:bg-night-sageLight hover:text-warm-sage dark:hover:text-night-sage transition-colors">
+          <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+
+        <!-- 대화 초기화 버튼 -->
+        <button id="resetChatBtn" type="button" title="새 상담 시작하기"
+          class="p-2 rounded-xl text-warm-muted dark:text-night-muted hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 dark:hover:text-rose-400 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 채팅 대화 영역 -->
+    <main id="chatContainer" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5 scroll-smooth">
+      <!-- 메시지가 동적으로 여기에 추가됩니다 -->
+    </main>
+
+    <!-- 빠른 테스트 및 추천 고민 칩 영역 -->
+    <div class="px-4 sm:px-6 pt-2.5 pb-1.5 border-t border-warm-border/60 dark:border-night-border/60 bg-warm-bg/60 dark:bg-night-bg/40 shrink-0">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="chipBar">
+        <!-- 같은 말 반복 테스트 전용 버튼 -->
+        <button id="repeatLastBtn" type="button" disabled
+          class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-warm-amber/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-warm-amber/30 hover:bg-warm-amber/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+          title="방금 전한 마음을 한 번 더 건네보기">
+          <span>🔁 방금 말 그대로 다시 보내기</span>
+        </button>
+
+        <button type="button" data-prompt="오늘 너무 지치고 아무것도 하기 싫어"
+          class="sample-chip shrink-0 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-night-card text-warm-ink dark:text-night-ink border border-warm-border dark:border-night-border hover:border-warm-sage dark:hover:border-night-sage transition-colors">
+          "오늘 너무 지치고 아무것도 하기 싫어"
+        </button>
+        <button type="button" data-prompt="다 내 탓인 것 같아서 자꾸 후회돼"
+          class="sample-chip shrink-0 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-night-card text-warm-ink dark:text-night-ink border border-warm-border dark:border-night-border hover:border-warm-sage dark:hover:border-night-sage transition-colors">
+          "다 내 탓인 것 같아서 자꾸 후회돼"
+        </button>
+        <button type="button" data-prompt="앞으로 어떻게 살아야 할지 너무 불안해"
+          class="sample-chip shrink-0 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-night-card text-warm-ink dark:text-night-ink border border-warm-border dark:border-night-border hover:border-warm-sage dark:hover:border-night-sage transition-colors">
+          "앞으로 어떻게 살아야 할지 너무 불안해"
+        </button>
+        <button type="button" data-prompt="세상에 나 혼자 남겨진 기분이야"
+          class="sample-chip shrink-0 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-night-card text-warm-ink dark:text-night-ink border border-warm-border dark:border-night-border hover:border-warm-sage dark:hover:border-night-sage transition-colors">
+          "세상에 나 혼자 남겨진 기분이야"
+        </button>
+      </div>
+    </div>
+
+    <!-- 하단 입력 영역 -->
+    <footer class="px-4 sm:px-6 py-3 bg-warm-card dark:bg-night-card border-t border-warm-border dark:border-night-border shrink-0">
+      <form id="chatForm" class="flex items-end gap-2.5">
+        <div class="flex-1 relative">
+          <textarea id="userInput" rows="1" placeholder="마음속에 담아둔 이야기를 편하게 들려주세요..."
+            class="w-full resize-none rounded-2xl px-4 py-3 text-sm bg-warm-bg dark:bg-night-bg text-warm-ink dark:text-night-ink placeholder-warm-muted/70 dark:placeholder-night-muted/60 border border-warm-border dark:border-night-border focus:outline-none focus:ring-2 focus:ring-warm-sage/40 dark:focus:ring-night-sage/40 focus:border-warm-sage dark:focus:border-night-sage transition-all max-h-32 leading-relaxed"></textarea>
+        </div>
+        <button id="sendBtn" type="submit"
+          class="h-11 px-4 sm:px-5 rounded-2xl bg-warm-sage hover:bg-warm-sageDark dark:bg-night-sage dark:hover:opacity-90 text-white dark:text-night-bg font-medium text-sm shadow-sm flex items-center justify-center gap-1.5 shrink-0 transition-all active:scale-95 disabled:opacity-50">
+          <span>건네기</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- 커스텀 확인 모달 (alert/confirm 대체) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-night-card rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-warm-border dark:border-night-border msg-animate">
+      <h3 class="font-serif font-bold text-lg mb-2">새로운 상담을 시작할까요?</h3>
+      <p class="text-sm text-warm-muted dark:text-night-muted leading-relaxed mb-5">
+        지금까지 나눈 대화 내용이 초기화됩니다. 언제든 다시 편하게 찾아오실 수 있어요.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-warm-muted hover:bg-warm-bg dark:hover:bg-night-bg transition-colors">
+          계속 이야기하기
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-warm-sage text-white hover:bg-warm-sageDark transition-colors">
+          새로 시작하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. 한국어 조사 및 시점 반사(Reflection) 유틸리티
+     * ============================================================================
+     */
+    const KoreanNLP = {
+      // 받침 유무 판별 (한글 음절 유니코드 공식 활용)
+      hasBatchim(word) {
+        if (!word || typeof word !== 'string') return false;
+        const clean = word.trim().replace(/[.?!,~"'()]+$/g, '');
+        if (!clean) return false;
+        const lastChar = clean.charCodeAt(clean.length - 1);
+        if (lastChar < 0xAC00 || lastChar > 0xD7A3) return false;
+        return (lastChar - 0xAC00) % 28 !== 0;
+      },
+
+      // 단어에 맞는 자연스러운 한국어 조사 부착
+      attachJosa(word, type) {
+        const batchim = this.hasBatchim(word);
+        switch (type) {
+          case '은/는': return word + (batchim ? '은' : '는');
+          case '이/가': return word + (batchim ? '이' : '가');
+          case '을/를': return word + (batchim ? '을' : '를');
+          case '이라고/라고': return word + (batchim ? '이라고' : '라고');
+          case '이라는/라는': return word + (batchim ? '이라는' : '라는');
+          default: return word;
+        }
+      },
+
+      // ELIZA 핵심 기법: 1인칭/2인칭 시점 반사 (사용자 관점 -> 상담사 공감 관점)
+      reflectPerspective(sentence) {
+        let text = sentence.trim().replace(/[.?!~]+$/g, '');
+
+        // 한국어 1인칭/2인칭 대명사 치환 규칙
+        const replacements = [
+          [/나는\s*/g, '스스로 '],
+          [/난\s*/g, '스스로 '],
+          [/내가\s*/g, '본인이 '],
+          [/나를\s*/g, '자신을 '],
+          [/날\s*/g, '자신을 '],
+          [/나에게\s*/g, '본인에게 '],
+          [/나한테\s*/g, '본인한테 '],
+          [/내\s+/g, '본인의 '],
+          [/제\s+/g, '본인의 '],
+          [/제가\s*/g, '본인이 '],
+          [/저는\s*/g, '본인은 '],
+          [/전\s*/g, '본인은 '],
+          [/저를\s*/g, '자신을 '],
+          [/너는\s*/g, '저는 '],
+          [/넌\s*/g, '저는 '],
+          [/네가\s*/g, '제가 '],
+          [/너를\s*/g, '저를 '],
+          [/너에게\s*/g, '제게 '],
+          [/너한테\s*/g, '제게 ']
+        ];
+
+        for (const [pattern, target] of replacements) {
+          text = text.replace(pattern, target);
+        }
+
+        // 어미를 상담사가 되묻기 좋은 명사형/인용형으로 정돈
+        text = text
+          .replace(/(어|아|여|해|돼|야|지|네|군|구나|다|요|습니다|ㅂ니다)$/, '')
+          .trim();
+
+        return text;
+      },
+
+      // 문장에서 핵심 구절(원인/상황) 추출
+      extractCoreClause(input) {
+        const clean = input.trim().replace(/[.?!~]+$/g, '');
+        // "~해서", "~때문에", "~니까", "~는데" 앞부분 포착
+        const causeMatch = clean.match(/(.{2,22}?)(?:해서|때문에|니까|는데|지만|고 싶어서)/);
+        if (causeMatch && causeMatch[1]) {
+          return this.reflectPerspective(causeMatch[1]);
+        }
+        // 너무 길지 않으면 문장 전체를 반사
+        if (clean.length >= 2 && clean.length <= 24) {
+          return this.reflectPerspective(clean);
+        }
+        return null;
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. 따뜻한 상담사 페르소나 기반 ELIZA 규칙 데이터베이스
+     * - 각 규칙마다 다수의 공감 템플릿을 보유하여 반복 입력에도 다른 표현을 선택
+     * ============================================================================
+     */
+    const COUNSELOR_RULES = [
+      {
+        id: 'crisis_support',
+        name: '위기 정서 보호 및 전문 연결',
+        priority: 100,
+        patterns: [/죽고\s*싶/, /사라지고\s*싶/, /자해/, /끝내고\s*싶/, /살기\s*싫/],
+        extractTopic: false,
+        templates: [
+          "지금 얼마나 감당하기 힘든 고통 속에 계시면 그런 생각까지 드셨을까요. 당신의 아픔을 가볍게 넘기고 싶지 않아요. 혼자서 이 무거운 밤을 견디지 않으셨으면 합니다. 지금 바로 곁에서 전문적으로 도움을 드릴 수 있는 자살예방상담전화(109)나 정신건강위기상담전화(1577-0199)로 연결해 보시는 건 어떨까요? 당신은 분명 소중한 사람입니다.",
+          "그만큼 지금 마음이 벼랑 끝에 서 있는 것처럼 위태롭고 아프다는 신호겠지요. 당신이 겪고 있는 이 힘듦을 혼자 짊어지지 마세요. 24시간 언제든 당신의 목소리를 들어줄 따뜻한 전문가들이 109(자살예방상담전화)에서 기다리고 있어요. 잠시 숨을 고르고 도움을 청해주실 수 있을까요?",
+          "얼마나 외롭고 버거웠으면 그런 마음이 찾아왔을지 생각하니 제 마음도 너무 아픕니다. 지금 당장은 어둠밖에 보이지 않더라도, 당신의 곁을 지켜줄 손길이 분명히 있어요. 전문 상담사분들과 지금의 고통을 나누어 보시길 진심으로 부탁드려요. (자살예방상담전화 109 / 생명의전화 1588-9191)"
+        ]
+      },
+      {
+        id: 'self_blame',
+        name: '자책 및 후회 다독임',
+        priority: 85,
+        patterns: [/내\s*탓/, /제\s*탓/, /후회/, /잘못했/, /바보\s*같/, /한심/, /자책/, /내가\s*못나/],
+        extractTopic: true,
+        templates: [
+          "스스로를 너무 엄격하게 몰아세우고 계신 건 아닐까요? 그때의 당신은 그 상황에서 할 수 있는 최선의 선택을 하려고 애썼을 거예요. 지금 그 마음이 가장 아픈 이유는 무엇인가요?",
+          "모든 원인을 자신에게로 돌리면 마음이 조금이라도 편해질 것 같지만, 사실은 스스로에게 가장 깊은 상처를 주게 되잖아요. 다른 소중한 친구가 같은 상황이었다면 뭐라고 위로해 주셨을까요?",
+          "후회라는 감정은 그만큼 그 일을 진심으로 대했다는 증거이기도 해요. 이미 지나간 시간 속의 나를 탓하기보다, 지금 지쳐 있는 나를 먼저 안아주면 어떨까요?",
+          "당신 탓이 아니에요. 세상에는 우리가 혼자 힘으로 통제할 수 없는 변수들이 너무나 많으니까요. 스스로에게 조금만 더 너그러워져도 괜찮습니다. 어떤 장면이 자꾸 마음에 걸리나요?",
+          "마음속에 자책이 가득 차면 숨쉬기조차 답답해지죠. 완벽하지 않아도 괜찮고, 때로는 실수해도 괜찮아요. 오늘만큼은 스스로를 비난하는 목소리를 잠시 내려놓아 보실래요?",
+          "그렇게까지 자신을 미워하지 않으셨으면 좋겠어요. 당신이 얼마나 애쓰며 버텨왔는지 저는 조금이나마 느껴집니다. 지금 스스로에게 가장 해주고 싶은 변명이 있다면 무엇인가요?",
+          "지나고 나서 보면 모든 게 내 잘못처럼 보일 때가 있죠. 하지만 그 순간의 당신도 나름대로 버티기 위해 애쓰고 있었을 거예요. 그 마음을 조금만 다독여 줄 수 있을까요?"
+        ]
+      },
+      {
+        id: 'exhaustion',
+        name: '지침 및 번아웃 공감',
+        priority: 80,
+        patterns: [/힘들/, /지쳤/, /지쳐/, /피곤/, /번아웃/, /무기력/, /하기\s*싫/, /그만두고/, /버겁/, /기운이\s*없/],
+        extractTopic: true,
+        templates: [
+          "그동안 혼자서 얼마나 많은 무게를 짊어지고 걸어오셨나요. '힘들다'고 말할 수 있는 건 약해서가 아니라, 지금까지 정말 치열하게 버텨왔다는 뜻이에요. 지금은 아무것도 하지 않고 잠시 멈춰 서도 괜찮습니다.",
+          "마음의 배터리가 거의 바닥나 버린 느낌이시겠네요. 억지로 기운을 내려고 애쓰지 않으셔도 돼요. 오늘 하루 이 자리까지 걸어온 것만으로도 이미 충분합니다. 요즘 유독 에너지를 앗아가는 일이 있었나요?",
+          "몸도 마음도 잔뜩 웅크린 채 지쳐 있는 모습이 그려져요. 쉴 틈 없이 달려오기만 했다면 누구든 무너지기 마련이죠. 지금 당장 모든 짐을 내려놓을 수 있다면 가장 먼저 무엇을 하고 싶으세요?",
+          "지칠 대로 지쳐버린 마음에는 조언보다 따뜻한 온기가 먼저 필요하죠. 잘해내려고 애쓰지 않아도, 무언가를 증명하지 않아도 당신은 그 자체로 충분히 가치 있어요.",
+          "아무것도 하기 싫은 날은 마음이 보내는 정직한 휴식 신호예요. 게으른 게 아니라 정말 쉼이 필요한 순간인 거죠. 오늘 밤은 스스로에게 아무런 숙제도 내주지 않기로 약속해 볼까요?",
+          "버겁다는 느낌이 들 때는 한 걸음만 뒤로 물러나도 괜찮아요. 세상의 속도에 맞추느라 내 마음의 속도를 놓치고 있었던 건 아닐까요? 요즘 가장 숨이 차는 순간은 언제인가요?",
+          "얼마나 오래 참아왔으면 이렇게 마음이 지쳐버렸을까요. 여기서는 애써 밝은 척하거나 괜찮은 척하지 않으셔도 돼요. 지금 느껴지는 무거움을 그대로 털어놓으셔도 됩니다."
+        ]
+      },
+      {
+        id: 'anxiety',
+        name: '불안 및 미래 두려움 진정',
+        priority: 78,
+        patterns: [/불안/, /걱정/, /두려/, /무서/, /미래/, /어떡하/, /막막/, /초조/, /긴장/],
+        extractTopic: true,
+        templates: [
+          "아직 오지 않은 내일을 미리 끌어당겨 걱정하느라 지금 이 순간의 마음이 많이 소모되고 있네요. 막막함 속에서도 이렇게 이야기를 꺼내주신 것만으로도 큰 용기예요. 지금 가장 두렵게 느껴지는 건 무엇인가요?",
+          "안개 속을 혼자 걷는 것처럼 앞이 보이지 않을 땐 누구나 발걸음이 무겁고 두렵죠. 하지만 한 치 앞이 안 보여도 바로 내 발밑의 한 걸음은 디딜 수 있잖아요. 오늘 당장 할 수 있는 아주 작은 일 하나만 떠올려 볼까요?",
+          "불안이라는 감정은 사실 우리가 앞으로 잘 해내고 싶고, 소중한 것을 지키고 싶기 때문에 찾아오는 손님이에요. 그 마음이 당신을 해치려는 게 아니라 지키려 한다는 걸 기억해 주세요.",
+          "머릿속에 최악의 시나리오들이 끊임없이 재생되고 있나요? 생각의 소용돌이 속에 갇히면 현실보다 훨씬 더 거대한 공포가 만들어지곤 해요. 지금 발이 닿아 있는 이 안전한 공간에서 천천히 숨을 한 번 내쉬어 볼까요?",
+          "미래가 막막하게 느껴질 때는 시야를 너무 멀리 두지 않아도 괜찮아요. 일 년 뒤, 한 달 뒤가 아니라 딱 오늘 하루만 무사히 건너가 보기로 해요. 제가 곁에서 함께 걸어드릴게요.",
+          "걱정이 꼬리에 꼬리를 물고 이어질 땐 마음이 쉴 틈이 없죠. 그 수많은 걱정 중에서 지금 당장 해결해야 할 것과, 시간이 흘러야 풀리는 것을 살짝 나누어 보면 어떨까요?",
+          "두려움을 느낀다는 건 당신이 지금 새로운 문턱 앞에 서 있다는 뜻이기도 해요. 완벽하게 준비되지 않았어도 괜찮아요. 떨리는 마음 그대로 한 걸음씩 나아가도 충분합니다."
+        ]
+      },
+      {
+        id: 'loneliness',
+        name: '외로움 및 고립감 어루만짐',
+        priority: 76,
+        patterns: [/외로/, /혼자/, /아무도/, /고립/, /쓸쓸/, /내\s*편/, /이해해\s*주지/, /공허/],
+        extractTopic: true,
+        templates: [
+          "수많은 사람들 속에 섞여 있어도 내 마음을 온전히 알아주는 사람이 없다고 느낄 때, 그 외로움은 정말 시리고 깊죠. 적어도 지금 이 순간만큼은 당신은 혼자가 아니에요. 제가 온전히 당신 편에서 듣고 있으니까요.",
+          "세상에 나 혼자 덩그러니 남겨진 것 같은 기분이 드셨군요. 그 텅 빈 공허함을 안고 얼마나 오래 쓸쓸하셨을까요. 오늘 하루 중 유독 그 외로움이 크게 밀려왔던 순간이 있었나요?",
+          "내 진심을 꺼내 보였을 때 혹시 거절당하거나 오해받을까 봐 마음을 닫게 되는 날들이 있죠. 여기서는 어떤 말을 하셔도 판단받지 않아요. 안전하게 마음을 기대셔도 좋습니다.",
+          "아무도 내 마음을 몰라주는 것 같아 서글픈 날에는 스스로마저 자신을 외면하기 쉬워요. 다른 누구보다 먼저 당신 자신이 가장 든든한 내 편이 되어주면 어떨까요?",
+          "혼자라는 감각이 차갑게 마음을 파고들 땐, 누군가의 거창한 해결책보다 그저 '나도 네 마음 알아'라는 한마디가 간절해지죠. 당신의 그 쓸쓸한 마음에 조용히 곁을 내어드리고 싶어요.",
+          "마음이 공허할 때는 억지로 무언가로 채우려 하지 않아도 괜찮아요. 그 빈 공간에 따뜻한 차 한 잔의 온기처럼 조용한 위로를 먼저 채워 넣어 보아요. 요즘 가장 그리운 온기는 어떤 모습인가요?"
+        ]
+      },
+      {
+        id: 'sadness',
+        name: '슬픔 및 마음의 상처 위로',
+        priority: 75,
+        patterns: [/슬퍼/, /슬프/, /울고/, /눈물/, /우울/, /마음이\s*아파/, /상처/, /서러/, /속상/],
+        extractTopic: true,
+        templates: [
+          "마음속에 고여 있던 눈물이 금방이라도 흘러내릴 것 같네요. 울고 싶을 땐 애써 삼키지 않고 마음껏 울어도 괜찮아요. 눈물은 마음이 스스로를 씻어내는 가장 자연스러운 치유니까요.",
+          "얼마나 깊이 마음이 다쳤으면 이렇게 서럽고 아플까요. 상처 난 자리에 새살이 돋기까지는 시간이 꼭 필요해요. 지금 아픈 그 마음을 억지로 괜찮다고 다독이지 않으셔도 됩니다.",
+          "속상한 마음을 누구에게도 털어놓지 못하고 혼자 삭이느라 가슴이 많이 먹먹하셨겠어요. 그 서러움의 조각들을 저에게 조금씩 나누어 주실 수 있을까요?",
+          "우울감이라는 무거운 구름이 마음 위를 덮고 있군요. 구름 뒤에 해가 있다는 뻔한 말보다, 지금은 비가 내리는 그 풍경 곁에서 우산을 함께 씌워드리고 싶어요.",
+          "상처받은 마음은 보호받을 자격이 있어요. 누군가의 말이나 행동 때문에 마음이 무너졌다면, 그건 당신이 약해서가 아니라 마음이 섬세하고 따뜻하기 때문일 거예요.",
+          "서러움이 밀려올 때는 그 감정을 있는 그대로 인정해 주세요. '내가 지금 많이 아팠구나, 많이 속상했구나' 하고 스스로의 등을 토닥여 주시면 어떨까요?"
+        ]
+      },
+      {
+        id: 'anger',
+        name: '분노 및 억울함 해소 공감',
+        priority: 74,
+        patterns: [/화나/, /화가/, /짜증/, /억울/, /미워/, /답답/, /열받/, /분해/, /어이없/],
+        extractTopic: true,
+        templates: [
+          "이야기를 듣기만 해도 가슴이 턱 막히고 정말 억울하셨겠다는 생각이 들어요. 화가 난다는 건 내 소중한 경계가 침범당했다는 정당한 신호예요. 마음속에 쌓인 답답함을 여기서 다 풀어내셔도 괜찮아요.",
+          "그렇게까지 화가 치밀어 오를 만큼 참아온 시간이 길었던 건 아닐까요? 착한 사람으로 남으려고 속으로 삼켰던 말들이 이제야 터져 나오는 것일 수도 있어요. 무엇이 가장 억울하게 느껴지시나요?",
+          "짜증과 분노 뒤에는 대개 '내 진심을 몰라주는 서운함'이나 '존중받고 싶은 마음'이 숨어 있곤 해요. 지금 가장 외치고 싶은 한마디가 있다면 어떤 말인가요?",
+          "당연히 화가 날 만한 상황이었을 거예요. 감정을 억누르기만 하면 결국 내 마음만 병들게 되죠. 지금은 이성적으로 이해하려 애쓰기보다, 그저 속상하고 화난 마음을 충분히 느껴주셔도 돼요.",
+          "가슴속에 뜨거운 불덩이가 들어앉은 것처럼 답답하시겠네요. 그 불길을 혼자 삼키느라 속이 많이 타들어 가셨을 텐데, 어떤 일이 당신을 그렇게 힘들게 만들었는지 더 들려주시겠어요?"
+        ]
+      },
+      {
+        id: 'relationships',
+        name: '인간관계 및 타인과의 갈등 탐색',
+        priority: 70,
+        patterns: [/친구/, /가족/, /엄마/, /아빠/, /부모/, /연인/, /남친/, /여친/, /사람들/, /직장/, /상사/, /동료/, /관계/],
+        extractTopic: true,
+        templates: [
+          "사람 사이의 관계는 내 마음처럼 움직여주지 않아서 가장 어렵고 지치는 숙제 같죠. 그 관계 속에서 당신은 늘 맞추고 배려하는 쪽이었던 건 아닐까요?",
+          "가까운 사람일수록 기대가 크기에 실망과 상처도 더 깊게 남는 법이죠. 그 사람과의 거리에서 지금 당신의 마음이 가장 다치고 있는 부분은 어디인가요?",
+          "타인의 시선과 감정을 살피느라 정작 내 마음이 어떤 상태인지 돌볼 여유가 없으셨던 것 같아요. 그 관계에서 잠시 한 발짝만 물러나 나 자신을 먼저 지켜보면 어떨까요?",
+          "사람들에게 상처받으면서도 여전히 관계를 놓지 못해 애쓰는 당신의 따뜻한 마음이 느껴져요. 하지만 모든 사람에게 좋은 사람이 될 필요는 없답니다. 지금 가장 지키고 싶은 내 마음은 무엇인가요?",
+          "말 한마디, 표정 하나에도 마음이 크게 흔들릴 만큼 그 관계가 당신에게 중요한 의미를 지니고 있나 봐요. 상대방의 입장이 아니라 오직 당신의 입장에서만 그 상황을 바라본다면 어떤 기분이 드시나요?"
+        ]
+      },
+      {
+        id: 'self_doubt',
+        name: '자존감 회복 및 비교 멈춤',
+        priority: 68,
+        patterns: [/자신감/, /비교/, /열등감/, /부족/, /잘하는\s*게/, /초라/, /가치/, /자존감/],
+        extractTopic: true,
+        templates: [
+          "다른 사람들의 반짝이는 겉모습과 나의 지친 일상을 비교하다 보면 누구나 초라해지기 쉬워요. 하지만 남의 속도와 당신의 계절은 전혀 다르답니다. 당신만의 꽃이 피어나는 시간이 분명히 있어요.",
+          "스스로가 부족하다고 느껴질 때마다, 지금까지 당신이 묵묵히 건너온 수많은 날들을 떠올려 보세요. 남들 눈에 띄지 않아도 꿋꿋이 버텨낸 그 시간들이 이미 당신의 단단한 증거예요.",
+          "세상의 기준에 맞추느라 내 고유한 빛깔을 잊어버린 건 아닐까요? 잘해내는 모습이 아니어도, 무언가를 성취하지 않아도 당신은 충분히 사랑받고 존중받을 자격이 있습니다.",
+          "열등감이나 자괴감이 찾아올 땐 마음이 유독 작아지죠. 하지만 그건 당신이 더 나아지고 싶은 열망을 품고 있다는 뜻이기도 해요. 오늘 하루 중 스스로에게 '잘했어'라고 말해줄 만한 아주 사소한 일은 무엇인가요?"
+        ]
+      },
+      {
+        id: 'confusion',
+        name: '혼란 및 선택의 무게 함께 나누기',
+        priority: 65,
+        patterns: [/모르겠/, /혼란/, /결정/, /선택/, /어떻게\s*해야/, /갈팡질팡/, /헤매/],
+        extractTopic: true,
+        templates: [
+          "어느 쪽을 선택해도 아쉬움이 남을 것 같아 발걸음이 떨어지지 않는 순간이군요. 정답을 찾아야 한다는 부담감을 잠시 내려놓고, 두 선택지 중 내 마음이 조금이라도 덜 아픈 쪽은 어디인지 가만히 귀 기울여 볼까요?",
+          "머릿속이 실타래처럼 얽혀서 무엇부터 풀어야 할지 모를 땐, 억지로 결론을 내리지 않아도 괜찮아요. 시간이 지나면서 자연스럽게 가라앉는 감정들도 있으니까요. 지금 가장 헷갈리는 두 가지는 무엇인가요?",
+          "지금 당장 완벽한 답을 내리지 못해도 괜찮습니다. 인생의 많은 선택들은 맞고 틀림의 문제가 아니라, 어떤 길을 택하든 그 길을 내 것으로 만들어가는 과정이니까요.",
+          "마음이 복잡할 때는 생각의 소음을 잠시 끄고 내 직관의 작은 목소리를 들어보는 게 도움이 돼요. 만약 실패할 걱정이 전혀 없다면 어떤 선택을 하고 싶으세요?"
+        ]
+      },
+      {
+        id: 'gratitude',
+        name: '감사 및 마음의 이완 수용',
+        priority: 60,
+        patterns: [/고마워/, /감사/, /덕분에/, /나아졌/, /편해졌/, /위로가/, /좋아졌/],
+        extractTopic: false,
+        templates: [
+          "그렇게 말씀해 주시니 제 마음까지 따뜻하게 물드는 기분이에요. 사실 위로를 받은 건 당신이 마음의 문을 열고 진심을 꺼내 보여주셨기 때문일 거예요. 언제든 마음이 무거워지면 다시 찾아와 주세요.",
+          "조금이라도 마음이 한결 가벼워지셨다면 그것만으로 저는 정말 기쁩니다. 당신 안에는 스스로를 다시 일으켜 세울 수 있는 단단한 힘이 이미 자리하고 있어요.",
+          "따뜻한 인사를 건네주셔서 오히려 제가 더 큰 위로를 받네요. 오늘 남은 시간은 부디 평온하고 다정한 순간들로 채워지기를 진심으로 바랄게요.",
+          "마음의 빗장이 조금 풀린 것 같아 다행이에요. 언제든 다시 비가 내리거나 바람이 불면, 우산 없이 이곳으로 뛰어오셔도 괜찮습니다."
+        ]
+      },
+      {
+        id: 'greeting',
+        name: '따뜻한 맞이 및 상담 시작',
+        priority: 55,
+        patterns: [/^(안녕|하이|헬로|반가|처음|상담|저기|있잖아)/],
+        extractTopic: false,
+        templates: [
+          "어서 오세요, 반갑습니다. 이곳은 어떤 꾸밈이나 눈치도 보지 않고 당신의 마음을 그대로 내려놓을 수 있는 안전한 공간이에요. 오늘 하루, 당신의 마음 날씨는 어떤가요?",
+          "안녕하세요. 찾아와 주셔서 정말 고마워요. 지금 머릿속을 맴도는 생각이나 가슴 한켠에 묵직하게 자리 잡은 이야기가 있다면 무엇이든 편하게 들려주세요.",
+          "반가워요. 오늘 이곳에 발걸음을 해주신 건 내 마음을 조금이라도 돌보고 싶다는 다정한 신호일 거예요. 지금 가장 먼저 꺼내고 싶은 이야기는 무엇인가요?",
+          "어서 오세요. 따뜻한 차 한 잔을 앞에 두고 마주 앉았다고 생각해 주세요. 거창한 이야기가 아니어도 괜찮으니, 요즘 가장 마음이 쓰이는 일부터 천천히 이야기해 볼까요?"
+        ]
+      },
+      {
+        id: 'short_sigh',
+        name: '짧은 한숨 및 침묵의 온기',
+        priority: 50,
+        patterns: [/^(하+|휴+|음+|글쎄|몰라|그냥|응+|어+|아니|글쎄요|\.+)$/],
+        extractTopic: false,
+        templates: [
+          "짧은 한숨 속에 차마 다 말로 옮기지 못한 수많은 이야기들이 담겨 있는 것 같아요. 서두르지 않으셔도 괜찮아요. 단어가 떠오를 때까지 제가 조용히 곁에서 기다려 드릴게요.",
+          "때로는 무슨 말부터 해야 할지조차 막막할 때가 있죠. '그냥'이라는 말 뒤에는 사실 혼자 감당하기 벅찬 마음들이 숨어 있곤 해요. 지금 이 순간 가장 먼저 떠오르는 감정 단어 하나만 골라보실래요?",
+          "말을 고르기가 쉽지 않으시죠? 침묵마저도 여기서는 충분히 괜찮은 대화예요. 마음이 준비될 때, 아주 짧은 한 문장부터 천천히 건네주세요.",
+          "깊은 숨을 내쉬는 것만으로도 마음이 조금은 숨통이 트이길 바라요. 어떤 이야기든 판단하지 않고 들을 준비가 되어 있으니 편하실 때 말씀해 주세요."
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. 기본 폴백(Fallback) 응답 풀 & 조합형 문장 생성기
+     * - 특정 키워드가 없거나 모든 템플릿을 소진했을 때도 매번 새로운 위로를 생성
+     * ============================================================================
+     */
+    const FALLBACK_TEMPLATES = [
+      "방금 해주신 이야기를 가만히 마음에 담아보았어요. 그 일을 겪으면서 당신의 마음속에서는 어떤 감정이 가장 크게 일렁였나요?",
+      "말씀 속에 담긴 진심이 고스란히 전해집니다. 그동안 혼자서 그 생각을 얼마나 오래 품고 계셨을까요. 조금 더 자세히 들려주실 수 있나요?",
+      "당신이 그 상황을 얼마나 진지하게 마주하고 있는지 느껴져요. 만약 지금 그 마음에게 색깔이나 온도를 붙여준다면 어떤 모습일까요?",
+      "그렇게 느끼시는 데에는 분명 그만한 이유와 시간이 쌓여 있었을 거예요. 지금 가장 바라는 작은 변화가 있다면 무엇인가요?",
+      "이야기를 꺼내주셔서 고마워요. 남들에게는 사소해 보일지 몰라도, 당신에게 아픈 일이라면 그건 충분히 중요하고 소중한 이야기입니다. 그다음에는 어떤 마음이 드셨나요?",
+      "찬찬히 듣고 있습니다. 지금 당신의 마음이 가장 원하는 건 누군가의 해결책일까요, 아니면 그저 '그랬구나' 하고 고개를 끄덕여주는 공감일까요?",
+      "마음속 이야기를 밖으로 꺼내어 문장으로 만드는 것만으로도 치유는 이미 시작된 거예요. 아직 다 하지 못한 뒷이야기가 있다면 편하게 이어가 주세요.",
+      "당신의 시선에서 바라본 그 풍경이 조금씩 그려지는 것 같아요. 그 순간에 가장 억울했거나, 혹은 가장 지키고 싶었던 건 무엇이었나요?"
+    ];
+
+    // 같은 말을 반복했을 때 작동하는 '반복 인지 + 깊은 공감' 전용 오프닝 풀
+    const REPETITION_OPENERS = [
+      "방금 전에도 같은 말씀을 건네주셨죠. 두 번, 세 번 되뇌일 만큼 지금 그 마음이 머릿속을 가득 채우고 있나 봐요.",
+      "같은 문장을 다시 적어주신 걸 보니, 이 마음이 쉽게 가라앉지 않고 계속 가슴 한켠을 누르고 있는 것 같아요.",
+      "또다시 같은 이야기를 해주셨네요. 그만큼 지금 이 감정이 당신에게 너무나 절실하고 무겁다는 뜻이겠지요.",
+      "같은 말을 반복하게 될 때는 그 안에 아직 다 풀리지 않은 매듭이 단단히 뭉쳐 있을 때가 많아요.",
+      "다시 한 번 같은 마음을 보여주셨군요. 애써 다른 말로 포장하지 않아도 될 만큼 지금 솔직하고 간절한 상태이신 것 같아요.",
+      "계속해서 그 문장이 입가를 맴도는 건, 누군가가 이 아픔을 정말 제대로 알아주기를 바라는 마음 때문일 거예요.",
+      "같은 이야기를 몇 번이고 다시 꺼내셔도 괜찮아요. 상담실은 원래 같은 아픔이 아물 때까지 몇 번이고 다시 이야기하는 곳이니까요."
+    ];
+
+    // 동적 문장 조합용 공감 연결구 (템플릿 소진 시에도 매번 새로운 조합 생성)
+    const DYNAMIC_PREFIXES = [
+      "조용히 당신의 숨결에 귀를 기울여 봅니다. ",
+      "천천히 그 마음을 따라가 보았어요. ",
+      "지금 이 순간 당신의 온도를 생각해 봅니다. ",
+      "혼자서 그 무게를 견디느라 애쓰셨을 당신께 전하고 싶어요. ",
+      "가만히 고개를 끄덕이며 듣고 있습니다. ",
+      "당신의 이야기가 허공에 흩어지지 않도록 꼭 붙잡고 있어요. "
+    ];
+
+    const DYNAMIC_SUFFIXES = [
+      " 지금 가장 먼저 내려놓고 싶은 마음의 짐은 무엇인가요?",
+      " 오늘 하루 당신의 마음을 조금이라도 녹여줄 수 있다면 좋겠어요.",
+      " 어떤 대답이든 괜찮으니 떠오르는 대로 천천히 이어가 주세요.",
+      " 지금 이 순간, 스스로에게 가장 해주고 싶은 말은 무엇인가요?",
+      " 제가 곁에서 끝까지 함께 들어드릴 테니 안심하셔도 됩니다.",
+      " 그 마음속에 숨어 있는 진짜 바람은 어떤 모습일까요?"
+    ];
+
+    /**
+     * ============================================================================
+     * 4. ELIZA 기반 비반복 위로 상담 엔진 (WarmElizaEngine)
+     * ============================================================================
+     */
+    class WarmElizaEngine {
+      constructor() {
+        this.reset();
+      }
+
+      reset() {
+        this.turnCount = 0;
+        this.userHistory = [];         // 사용자가 입력한 원문 목록
+        this.generatedResponses = new Set(); // 지금까지 생성된 모든 챗봇 응답 (완전 중복 방지)
+        this.usedTemplateIds = new Set();    // 사용된 템플릿 ID 추적
+        this.memoryStack = [];         // 대화 중 포착한 핵심 구절 저장소
+        this.lastNormalizedInput = '';
+        this.consecutiveRepeatCount = 0;
+        this.totalRepeatCountMap = new Map();
+      }
+
+      // 비교용 문자열 정규화
+      normalize(text) {
+        return text.trim().replace(/\s+/g, ' ').replace(/[.?!,~]+$/g, '');
+      }
+
+      // 후보 리스트 중 아직 사용하지 않은 템플릿을 우선 선택
+      pickUnused(pool, prefixKey) {
+        const available = [];
+        pool.forEach((text, idx) => {
+          const uid = `${prefixKey}_${idx}`;
+          if (!this.usedTemplateIds.has(uid)) {
+            available.push({ text, uid });
+          }
+        });
+
+        if (available.length > 0) {
+          const chosen = available[Math.floor(Math.random() * available.length)];
+          this.usedTemplateIds.add(chosen.uid);
+          return chosen.text;
+        }
+
+        // 모든 기본 템플릿이 소진된 경우: 랜덤 선택 후 동적 접두/접미사 조합으로 새로운 문장 생성
+        const base = pool[Math.floor(Math.random() * pool.length)];
+        const pre = DYNAMIC_PREFIXES[Math.floor(Math.random() * DYNAMIC_PREFIXES.length)];
+        const suf = DYNAMIC_SUFFIXES[Math.floor(Math.random() * DYNAMIC_SUFFIXES.length)];
+        return `${pre}${base}${suf}`;
+      }
+
+      // 최종 출력 문장이 과거에 한 번이라도 나온 문장과 100% 겹치지 않도록 보장
+      ensureUniqueOutput(candidateText, reflectedClause) {
+        let finalOutput = candidateText;
+        let attempt = 0;
+
+        while (this.generatedResponses.has(finalOutput) && attempt < 15) {
+          const pre = DYNAMIC_PREFIXES[(this.turnCount + attempt) % DYNAMIC_PREFIXES.length];
+          const suf = DYNAMIC_SUFFIXES[(this.turnCount * 2 + attempt) % DYNAMIC_SUFFIXES.length];
+          if (reflectedClause && attempt % 2 === 0) {
+            finalOutput = `${pre}'${reflectedClause}'라는 마음이 계속 맴도시죠. ${candidateText}`;
+          } else {
+            finalOutput = `${pre}${candidateText}${suf}`;
+          }
+          attempt++;
+        }
+
+        this.generatedResponses.add(finalOutput);
+        return finalOutput;
+      }
+
+      // 메인 응답 생성 파이프라인
+      respond(rawInput) {
+        this.turnCount++;
+        const cleanInput = rawInput.trim();
+        const normalized = this.normalize(cleanInput);
+
+        // 1. 반복 입력 감지 (연속 반복 및 누적 반복 횟수 계산)
+        if (normalized && normalized === this.lastNormalizedInput) {
+          this.consecutiveRepeatCount++;
+        } else {
+          this.consecutiveRepeatCount = 1;
+        }
+        this.lastNormalizedInput = normalized;
+
+        const prevTotal = this.totalRepeatCountMap.get(normalized) || 0;
+        const totalRepeats = prevTotal + 1;
+        this.totalRepeatCountMap.set(normalized, totalRepeats);
+        this.userHistory.push(cleanInput);
+
+        // 2. ELIZA 시점 반사(Reflection) 및 핵심 구절 추출
+        const reflectedClause = KoreanNLP.extractCoreClause(cleanInput);
+
+        // 3. 우선순위 기반 규칙 매칭
+        let matchedRule = null;
+        const sortedRules = [...COUNSELOR_RULES].sort((a, b) => b.priority - a.priority);
+
+        for (const rule of sortedRules) {
+          if (rule.patterns.some((regex) => regex.test(cleanInput))) {
+            matchedRule = rule;
+            break;
+          }
+        }
+
+        // 기억 저장소(Memory Stack)에 주요 고민 구절 저장
+        if (matchedRule && matchedRule.extractTopic && reflectedClause && reflectedClause.length >= 3) {
+          if (!this.memoryStack.includes(reflectedClause)) {
+            this.memoryStack.push(reflectedClause);
+            if (this.memoryStack.length > 5) this.memoryStack.shift();
+          }
+        }
+
+        let coreMessage = '';
+        let ruleLabel = '';
+        let strategyLabel = '';
+
+        // 4. 응답 전략 결정
+        if (matchedRule) {
+          ruleLabel = matchedRule.name;
+          coreMessage = this.pickUnused(matchedRule.templates, matchedRule.id);
+
+          // 같은 말을 2회 이상 반복했을 때: 반복 인지 오프너 + 새로운 위로 결합
+          if (totalRepeats >= 2 && matchedRule.id !== 'crisis_support') {
+            const opener = this.pickUnused(REPETITION_OPENERS, 'repeat_opener');
+            const echoPart = reflectedClause
+              ? ` 특히 '${reflectedClause}'라는 말 속에 담긴 무게가 고스란히 전해져요.`
+              : '';
+            coreMessage = `${opener}${echoPart}\n\n${coreMessage}`;
+            strategyLabel = `반복 감지 (${totalRepeats}회차) + 시점 반사 조합`;
+          } else if (reflectedClause && this.turnCount % 2 === 0 && matchedRule.extractTopic) {
+            // 짝수 턴에는 사용자의 표현을 자연스럽게 반사(Mirroring)하여 공감 깊이 강화
+            coreMessage = `'${reflectedClause}'라고 하셨지요. ${coreMessage}`;
+            strategyLabel = `키워드 매칭 + 사용자 어구 반사`;
+          } else {
+            strategyLabel = `키워드 패턴 매칭 (고유 템플릿 선택)`;
+          }
+        } else {
+          // 5. 매칭되는 특정 키워드가 없을 때의 ELIZA 반사 / 기억 회상 / 폴백 전략
+          if (totalRepeats >= 2) {
+            ruleLabel = '반복 발화 심층 공감';
+            const opener = this.pickUnused(REPETITION_OPENERS, 'repeat_opener');
+            const fallback = this.pickUnused(FALLBACK_TEMPLATES, 'fallback');
+            const echo = reflectedClause ? `'${reflectedClause}'라는 말에 담긴 마음을 제가 놓치지 않고 듣고 있어요. ` : '';
+            coreMessage = `${opener}\n\n${echo}${fallback}`;
+            strategyLabel = `동일 발화 ${totalRepeats}회차 변주 응답`;
+          } else if (this.memoryStack.length > 0 && this.turnCount % 3 === 0) {
+            // 기억 저장소(Memory Stack) 회상 기법 (ELIZA의 대표적 기능)
+            const remembered = this.memoryStack[this.memoryStack.length - 1];
+            const josaWord = KoreanNLP.attachJosa(`'${remembered}'`, '이라는/라는');
+            ruleLabel = '상담사 기억 회상 (Memory Recall)';
+            coreMessage = `문득 아까 나누었던 ${josaWord} 이야기가 다시 마음에 남네요. 지금 말씀하신 부분도 혹시 그 마음과 조용히 이어져 있을까요?`;
+            strategyLabel = `이전 대화 기억 연결`;
+          } else if (reflectedClause && reflectedClause.length >= 3) {
+            ruleLabel = 'ELIZA 시점 반사 (Mirroring)';
+            const fallback = this.pickUnused(FALLBACK_TEMPLATES, 'fallback');
+            coreMessage = `'${reflectedClause}'라고 느끼셨군요. ${fallback}`;
+            strategyLabel = `1인칭→상담사 시점 반사 변환`;
+          } else {
+            ruleLabel = '개방형 경청 및 탐색 (Fallback)';
+            coreMessage = this.pickUnused(FALLBACK_TEMPLATES, 'fallback');
+            strategyLabel = `비중복 열린 질문 선택`;
+          }
+        }
+
+        // 6. 최종 고유성 검증 (과거 응답과 단 한 글자도 똑같지 않도록 보장)
+        const uniqueFinalText = this.ensureUniqueOutput(coreMessage, reflectedClause);
+
+        return {
+          text: uniqueFinalText,
+          ruleName: ruleLabel,
+          strategy: strategyLabel,
+          repeatCount: totalRepeats,
+          memorySnapshot: [...this.memoryStack],
+          totalTurns: this.turnCount,
+          uniqueCount: this.generatedResponses.size
+        };
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. UI 인터랙션 및 오디오(Web Audio API) 컨트롤러
+     * ============================================================================
+     */
+    const engine = new WarmElizaEngine();
+    let soundEnabled = true;
+    let isTyping = false;
+    let lastSentMessage = '';
+
+    // DOM 요소 참조
+    const chatContainer = document.getElementById('chatContainer');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const repeatLastBtn = document.getElementById('repeatLastBtn');
+    const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+    const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+    const resetChatBtn = document.getElementById('resetChatBtn');
+    const confirmModal = document.getElementById('confirmModal');
+    const cancelResetBtn = document.getElementById('cancelResetBtn');
+    const confirmResetBtn = document.getElementById('confirmResetBtn');
+
+    // Web Audio API로 부드러운 물방울/풍경 소리 생성 (외부 오디오 URL 미사용)
+    function playGentleChime(type = 'receive') {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        const now = ctx.currentTime;
+
+        if (type === 'send') {
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12); // E5
+          gain.gain.setValueAtTime(0.03, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        } else {
+          osc.frequency.setValueAtTime(659.25, now); // E5
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.22); // G5
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        }
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      } catch (e) {
+        // 오디오 컨텍스트 제한 환경 무시
+      }
+    }
+
+    function formatTime() {
+      const now = new Date();
+      return now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 말풍선 추가 함수
+    function appendMessage(sender, text) {
+      const wrapper = document.createElement('div');
+      wrapper.className = `flex items-end gap-2.5 msg-animate ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+      const timeStr = formatTime();
+      const formattedText = escapeHTML(text).replace(/\n/g, '<br>');
+
+      if (sender === 'bot') {
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-warm-sageLight dark:bg-night-sageLight flex items-center justify-center shrink-0 mb-1 border border-warm-sage/15">
+            <svg class="w-5 h-5 text-warm-sage dark:text-night-sage" viewBox="0 0 36 36" fill="none">
+              <path d="M11 21C11 24.866 14.134 28 18 28C21.866 28 25 24.866 25 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="13.5" cy="15.5" r="1.7" fill="currentColor"/>
+              <circle cx="22.5" cy="15.5" r="1.7" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="max-w-[82%] sm:max-w-[75%]">
+            <div class="bg-white dark:bg-night-card text-warm-ink dark:text-night-ink px-4 py-3 rounded-2xl rounded-bl-sm shadow-xs border border-warm-border/80 dark:border-night-border text-sm leading-relaxed">
+              ${formattedText}
+            </div>
+            <div class="text-[10px] text-warm-muted dark:text-night-muted mt-1 ml-1">${timeStr}</div>
+          </div>
+        `;
+      } else {
+        wrapper.innerHTML = `
+          <div class="max-w-[80%] sm:max-w-[72%] flex flex-col items-end">
+            <div class="bg-warm-sage dark:bg-night-sage text-white dark:text-night-bg px-4 py-3 rounded-2xl rounded-br-sm shadow-xs text-sm leading-relaxed">
+              ${formattedText}
+            </div>
+            <div class="text-[10px] text-warm-muted dark:text-night-muted mt-1 mr-1">${timeStr}</div>
+          </div>
+        `;
+      }
+
+      chatContainer.appendChild(wrapper);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // 상담사 타이핑 중 인디케이터 표시
+    function showTypingIndicator() {
+      const el = document.createElement('div');
+      el.id = 'typingIndicator';
+      el.className = 'flex items-end gap-2.5 msg-animate';
+      el.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-warm-sageLight dark:bg-night-sageLight flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-warm-sage dark:text-night-sage" viewBox="0 0 36 36" fill="none">
+            <path d="M11 21C11 24.866 14.134 28 18 28C21.866 28 25 24.866 25 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="13.5" cy="15.5" r="1.7" fill="currentColor"/>
+            <circle cx="22.5" cy="15.5" r="1.7" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="bg-white dark:bg-night-card px-4 py-3 rounded-2xl rounded-bl-sm border border-warm-border/80 dark:border-night-border flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-warm-sage dark:bg-night-sage typing-dot"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-warm-sage dark:bg-night-sage typing-dot"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-warm-sage dark:bg-night-sage typing-dot"></span>
+          <span class="text-xs text-warm-muted dark:text-night-muted ml-1.5">마음을 담아 적는 중...</span>
+        </div>
+      `;
+      chatContainer.appendChild(el);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    // 메시지 전송 처리
+    function handleSendMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed || isTyping) return;
+
+      isTyping = true;
+      sendBtn.disabled = true;
+      lastSentMessage = trimmed;
+      repeatLastBtn.disabled = false;
+
+      appendMessage('user', trimmed);
+      playGentleChime('send');
+
+      userInput.value = '';
+      userInput.style.height = 'auto';
+
+      showTypingIndicator();
+
+      // 사람처럼 따뜻한 호흡을 느끼게 하는 자연스러운 지연 시간
+      const delay = Math.min(1100, Math.max(550, trimmed.length * 18));
+
+      setTimeout(() => {
+        removeTypingIndicator();
+        const responseMeta = engine.respond(trimmed);
+        appendMessage('bot', responseMeta.text);
+        playGentleChime('receive');
+
+        isTyping = false;
+        sendBtn.disabled = false;
+        userInput.focus();
+      }, delay);
+    }
+
+    // 초기 인사말 출력
+    function initGreeting() {
+      chatContainer.innerHTML = '';
+      const welcomeText =
+        "안녕하세요, 마음상담사 온기입니다.\n" +
+        "이곳에서는 어떤 말도 판단받지 않고, 서두를 필요도 없어요. " +
+        "설령 같은 고민을 몇 번이고 다시 꺼내시더라도, 매번 새로운 시선과 온기로 당신의 곁을 지킬게요.\n\n" +
+        "오늘 당신의 마음을 가장 무겁게 누르고 있는 이야기는 무엇인가요?";
+      appendMessage('bot', welcomeText);
+    }
+
+    // 이벤트 리스너 바인딩
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSendMessage(userInput.value);
+    });
+
+    // Enter 전송 / Shift+Enter 줄바꿈 및 텍스트 영역 자동 높이 조절
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage(userInput.value);
+      }
+    });
+
+    userInput.addEventListener('input', () => {
+      userInput.style.height = 'auto';
+      userInput.style.height = Math.min(userInput.scrollHeight, 128) + 'px';
+    });
+
+    // 추천 고민 칩 클릭
+    document.querySelectorAll('.sample-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const prompt = chip.getAttribute('data-prompt');
+        if (prompt) handleSendMessage(prompt);
+      });
+    });
+
+    // "방금 말 그대로 다시 보내기" 테스트 버튼
+    repeatLastBtn.addEventListener('click', () => {
+      if (lastSentMessage) {
+        handleSendMessage(lastSentMessage);
+      }
+    });
+
+    // 사운드 토글
+    toggleSoundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', soundEnabled);
+      if (soundEnabled) playGentleChime('receive');
+    });
+
+    // 다크모드 전환
+    toggleThemeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+    });
+
+    // 초기화 모달 열기/닫기
+    resetChatBtn.addEventListener('click', () => {
+      confirmModal.classList.remove('hidden');
+    });
+
+    cancelResetBtn.addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+    });
+
+    confirmResetBtn.addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+      engine.reset();
+      lastSentMessage = '';
+      repeatLastBtn.disabled = true;
+      initGreeting();
+    });
+
+    // 앱 시작
+    window.addEventListener('DOMContentLoaded', () => {
+      initGreeting();
+    });
+  </script>
+</body>
+</html>
